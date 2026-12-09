@@ -2,6 +2,8 @@
 
 **Portfolio GRC de Fatou Binetou Faye.** Ce projet simule les contrôles qui s’appliquent **avant** qu’un agent de support IT agisse et montre les preuves que chaque décision laisse dans le journal.
 
+**[Ouvrir la simulation dans le navigateur](https://fatoubinetou12.github.io/agent-ia-sous-controle/)** · Sans compte ni installation.
+
 | Demande de l’agent | Décision | Motif |
 | --- | --- | --- |
 | Lire le ticket IT-104 | Autorisé · AC-01 | Le ticket est dans la file Support IT. |
