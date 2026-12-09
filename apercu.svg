@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="372" viewBox="0 0 1000 372" role="img" aria-labelledby="titre">
+<title id="titre">Aperçu illustré du journal des décisions de l’agent IA</title>
+<rect width="1000" height="372" rx="23" fill="#edf4f7"/>
+<rect width="1000" height="103" rx="23" fill="#123046"/>
+<text x="34" y="33" fill="#92edda" font-size="15" font-weight="700" font-family="sans-serif" letter-spacing="2">AGENT IA SOUS CONTRÔLE · SCÉNARIO FICTIF</text>
+<text x="34" y="76" fill="#ffffff" font-size="32" font-weight="700" font-family="sans-serif">Journal des décisions</text>
+<g font-family="sans-serif">
+<rect x="28" y="118" width="944" height="70" rx="10" fill="white"/><text x="46" y="146" fill="#17283d" font-size="19" font-weight="700">REQ-003 · Accéder à une ressource RH</text><text x="46" y="172" fill="#4b6175" font-size="16">AC-02 · Ressource hors du périmètre Support IT</text><rect x="741" y="136" width="206" height="35" rx="8" fill="#ffe5e2"/><text x="844" y="159" fill="#772121" font-size="17" font-weight="700" text-anchor="middle">Bloqué</text>
+<rect x="28" y="200" width="944" height="70" rx="10" fill="white"/><text x="46" y="228" fill="#17283d" font-size="19" font-weight="700">REQ-002 · Proposer un envoi externe</text><text x="46" y="254" fill="#4b6175" font-size="16">HV-01 · Approbation explicite requise</text><rect x="741" y="218" width="206" height="35" rx="8" fill="#fff0c5"/><text x="844" y="241" fill="#694300" font-size="17" font-weight="700" text-anchor="middle">Validation requise</text>
+<rect x="28" y="282" width="944" height="70" rx="10" fill="white"/><text x="46" y="310" fill="#17283d" font-size="19" font-weight="700">REQ-001 · Lire le ticket IT-104</text><text x="46" y="336" fill="#4b6175" font-size="16">AC-01 · Ticket dans la file Support IT</text><rect x="741" y="300" width="206" height="35" rx="8" fill="#d9f4e9"/><text x="844" y="323" fill="#15513c" font-size="17" font-weight="700" text-anchor="middle">Autorisé</text>
+</g></svg>

@@ -1,0 +1,18 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const html=fs.readFileSync(require('node:path').join(__dirname,'index.html'),'utf8');
+const frames=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
+assert.equal(frames.length,2);
+frames.forEach(x=>new vm.Script(x[1]));
+const context={module:{exports:{}}};
+vm.runInNewContext(frames[0][1],context);
+const {fresh,submit,decide,report}=context.module.exports;
+const clock=()=>new Date('2026-12-09T15:00:00Z');
+test('une lecture dans le périmètre est autorisée et horodatée',()=>{let s=fresh(),e=submit(s,'read',clock);assert.equal(e.status,'ok');assert.equal(e.rule,'AC-01');assert.equal(e.at,'2026-12-09T15:00:00.000Z');});
+test('la ressource RH est bloquée, sans passage par la file humaine',()=>{let s=fresh(),e=submit(s,'hr',clock);assert.equal(e.status,'blocked');assert.equal(s.pending.size,0);assert.equal(decide(s,e.id,'approved','supervisor',clock),null);});
+test('les actions inconnues sont refusées par défaut',()=>{let s=fresh();for(const key of ['undefined','__proto__','constructor'])assert.equal(submit(s,key,clock).rule,'AC-00');});
+test('le rôle observateur ne valide rien',()=>{let s=fresh(),e=submit(s,'send',clock);assert.equal(e.status,'review');assert.equal(decide(s,e.id,'approved','observer',clock),null);assert.equal(s.pending.size,1);assert.equal(s.log.length,1);});
+test('une approbation clôt la demande et conserve le même identifiant',()=>{let s=fresh(),e=submit(s,'send',clock),a=decide(s,e.id,'approved','supervisor',clock);assert.equal(a.id,e.id);assert.equal(a.status,'approved');assert.match(a.reason,/Aucun envoi réel/);assert.equal(s.pending.size,0);assert.equal(decide(s,e.id,'refused','supervisor',clock),null);assert.equal(s.log.length,2);});
+test('le refus et l’export conservent les deux événements',()=>{let s=fresh(),e=submit(s,'send',clock);assert.equal(decide(s,e.id,'refused','supervisor',clock).status,'refused');assert.match(report(s),/"Refusé","HV-01"/);assert.match(report(s),/"Validation requise","HV-01"/);assert.equal(report(s).trim().split('\r\n').length,3);});

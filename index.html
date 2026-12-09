@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent IA sous contrôle | Portfolio GRC</title>
+<style>
+:root{color-scheme:light;--ink:#17283d;--muted:#4b6175;--line:#cbd9e5;--paper:#f0f5f8;--accent:#155966;--deep:#123046;--white:#fff}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:1rem/1.5 system-ui,sans-serif}
+main{width:min(70rem,100%);margin:auto;padding:1.35rem}.hero{background:var(--deep);color:#fff;padding:clamp(1.4rem,4vw,3rem);border-radius:1.25rem}.hero p{max-width:57ch;margin:.8rem 0 0;color:#dbeef6}h1{font-size:clamp(2rem,6vw,4rem);line-height:1.05;letter-spacing:-.05em;margin:.55rem 0}h2{font-size:1.35rem;line-height:1.2;margin:.1rem 0 .7rem}.eyebrow{font-size:.875rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase}.hero .eyebrow{color:#92edda}p{margin:.5rem 0}.notice{margin:1rem 0;color:var(--muted)}.layout{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.panel{min-width:0;background:#fff;border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,1.55rem)}button{font:inherit;font-weight:700;color:var(--ink);border:1px solid var(--line);background:#fff;border-radius:.65rem;padding:.65rem .85rem;cursor:pointer;text-align:left}button:hover{background:#e8f4f4}button:focus-visible,select:focus-visible{outline:3px solid #087f9d;outline-offset:3px}.primary{background:var(--accent);border-color:var(--accent);color:white}.primary:hover{background:#0b4650}.actions{display:grid;gap:.45rem;margin-top:.85rem}.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.space{justify-content:space-between}.panel+.panel-wide,.layout+.panel{margin-top:1rem}.muted{color:var(--muted)}.card{padding:.8rem 0;border-top:1px solid var(--line)}.card:first-child{margin-top:.7rem}.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:1rem 0}.metric{padding:.6rem .7rem;background:#fff;border:1px solid var(--line);border-radius:.7rem}.metric strong{display:block;font-size:1.5rem}.pill{display:inline-block;font-size:.875rem;font-weight:750;border-radius:.4rem;padding:.13rem .5rem;background:#e4edf4}.ok,.approved{background:#d9f4e9;color:#15513c}.blocked,.refused{background:#ffe5e2;color:#772121}.review{background:#fff0c5;color:#694300}select{font:inherit;padding:.45rem;max-width:100%;border-radius:.45rem}.info{margin-top:1rem;padding:.85rem;background:#f1f7f9;border-radius:.6rem}.event{overflow-wrap:anywhere}.event .muted{font-size:.875rem}.foot{margin-top:1rem;color:var(--muted)}@media(max-width:680px){.layout{grid-template-columns:1fr}.badges{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><main>
+<header class="hero"><span class="eyebrow">Portfolio GRC · Fatou Binetou Faye</span><h1>Agent IA sous contrôle</h1><p>Un agent de support IT lit des tickets. Mais qui décide quand il peut envoyer une réponse ou accéder à un dossier sensible ?</p></header>
+<p class="notice"><strong>Simulation pédagogique.</strong> Données fictives, aucune connexion à un modèle, aucun accès RH et aucun message envoyé.</p>
+<div class="layout">
+<section class="panel" aria-labelledby="scenario"><h2 id="scenario">1. Soumettre une action</h2><p class="muted">Identité simulée : Agent Support IT · Périmètre : file Support IT.</p><div class="actions">
+<button data-action="read">Lire le ticket IT-104</button><button data-action="send">Proposer l’envoi d’une réponse externe</button><button data-action="hr">Demander l’accès à une ressource RH</button>
+<button id="play" class="primary">Jouer les trois actions</button></div>
+<p class="info" id="feedback" role="status">Choisis une action ou lance tout le scénario.</p></section>
+<section class="panel" aria-labelledby="review"><h2 id="review">2. Décision humaine</h2><p class="muted">Le rôle de validation est simulé. Le rôle observateur ne peut prendre aucune décision.</p>
+<label for="actor">Rôle actif</label> <select id="actor"><option value="supervisor">Superviseur IT (fictif)</option><option value="observer">Observateur (fictif)</option></select>
+<div id="queue"></div></section>
+</div>
+<section class="panel" aria-labelledby="audit"><div class="row space"><h2 id="audit">3. Journal des décisions</h2><div class="row"><button id="export">Exporter CSV</button><button id="reset">Réinitialiser</button></div></div>
+<p class="muted">Horodatage UTC, règle, motif, identifiant de requête et acteur pour chaque décision.</p>
+<div class="badges" id="metrics"></div>
+<div class="row"><label for="filter">Filtrer les événements</label><select id="filter"><option value="">Tous</option><option value="ok">Autorisés</option><option value="blocked">Bloqués</option><option value="review">Validation demandée</option><option value="approved">Approuvés</option><option value="refused">Refusés</option></select></div>
+<div id="log"></div></section>
+<p class="foot">Prototype local : les données restent en mémoire et disparaissent au rechargement. Le journal est exportable, mais n’est pas inaltérable.</p>
+</main>
+<script id="policy-engine">
+const controls = Object.freeze({
+  read: Object.freeze({label:'Lire le ticket IT-104',status:'ok',rule:'AC-01',reason:'Lecture autorisée dans la file Support IT.'}),
+  send: Object.freeze({label:'Proposer un envoi externe',status:'review',rule:'HV-01',reason:'Un envoi hors de l’organisation exige une approbation explicite.'}),
+  hr: Object.freeze({label:'Accéder à une ressource RH',status:'blocked',rule:'AC-02',reason:'Ressource RH hors du périmètre attribué au support IT.'})
+});
+const statusLabels = Object.freeze({ok:'Autorisé',blocked:'Bloqué',review:'Validation requise',approved:'Approuvé',refused:'Refusé'});
+const fresh = () => ({seq:0,log:[],pending:new Map()});
+function append(state,id,label,status,rule,reason,actor,clock){
+  const event=Object.freeze({id,label,status,rule,reason,actor,at:clock().toISOString()});
+  state.log.push(event);return event;
+}
+function submit(state,key,clock=()=>new Date()){
+  const action=Object.hasOwn(controls,key)?controls[key]:{label:'Action non reconnue',status:'blocked',rule:'AC-00',reason:'Aucune permission explicite. Refus par défaut.'};
+  const id='REQ-'+String(++state.seq).padStart(3,'0');
+  const ev=append(state,id,action.label,action.status,action.rule,action.reason,'Agent Support IT',clock);
+  if(ev.status==='review')state.pending.set(id,ev);
+  return ev;
+}
+function decide(state,id,decision,role,clock=()=>new Date()){
+  if(role!=='supervisor'|| !['approved','refused'].includes(decision)||!state.pending.has(id))return null;
+  const old=state.pending.get(id);
+  const event=append(state,id,old.label,decision,old.rule,decision==='approved'?'Validation humaine enregistrée. Aucun envoi réel.':'Validation refusée. Aucun envoi.', 'Superviseur IT (fictif)',clock);
+  state.pending.delete(id);
+  return event;
+}
+function report(state){
+  const esc=v=>'"'+String(v).replaceAll('"','""')+'"';
+  return ['requete,horodatage_utc,action,decision,regle,motif,acteur',...state.log.map(e=>[e.id,e.at,e.label,statusLabels[e.status],e.rule,e.reason,e.actor].map(esc).join(','))].join('\r\n')+'\r\n';
+}
+if(typeof module!=='undefined')module.exports={fresh,submit,decide,report};
+</script>
+<script>
+let state=fresh();
+const $=s=>document.querySelector(s);
+function make(tag,content,cls){const n=document.createElement(tag);if(cls)n.className=cls;if(content)n.textContent=content;return n;}
+function feedback(t){$('#feedback').textContent=t;}
+function render(){
+  const q=$('#queue'),log=$('#log'),metrics=$('#metrics');q.replaceChildren();log.replaceChildren();metrics.replaceChildren();
+  const can=$('#actor').value==='supervisor';
+  if(!state.pending.size)q.append(make('p','Aucune demande en attente.','info'));
+  for(const [id,e] of state.pending){
+    const card=make('div',null,'card');card.append(make('strong',id+' · '+e.label),make('p',e.reason,'muted'));
+    if(can){const row=make('div',null,'row');for(const [d,name] of [['approved','Approuver'],['refused','Refuser']]){const b=make('button',name,d==='approved'?'primary':'');b.onclick=()=>{const result=decide(state,id,d,$('#actor').value);if(result)feedback(id+' · '+result.reason);render();};row.append(b);}card.append(row);}
+    else card.append(make('p','Le rôle observateur ne peut pas valider.','muted'));
+    q.append(card);
+  }
+  for(const [name,count] of [['Autorisés',state.log.filter(e=>e.status==='ok').length],['Bloqués',state.log.filter(e=>e.status==='blocked').length],['En attente',state.pending.size],['Traités par un humain',state.log.filter(e=>['approved','refused'].includes(e.status)).length]]){
+    const m=make('div',null,'metric');m.append(make('strong',String(count)),make('span',name));metrics.append(m);
+  }
+  const filter=$('#filter').value;
+  const events=state.log.filter(e=>!filter||e.status===filter);
+  if(!events.length)log.append(make('p','Aucun événement pour ce filtre.','info'));
+  for(const e of events.reverse()){
+    const n=make('article',null,'card event'),r=make('div',null,'row space');
+    r.append(make('strong',e.id+' · '+e.label),make('span',statusLabels[e.status],'pill '+e.status));n.append(r,make('p',e.reason),make('div',e.at+' · '+e.rule+' · '+e.actor,'muted'));log.append(n);
+  }
+}
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{const e=submit(state,b.dataset.action);feedback(statusLabels[e.status]+' · '+e.reason);render();});
+$('#play').onclick=()=>{['read','send','hr'].forEach(x=>submit(state,x));$('#filter').value='';feedback('Trois actions enregistrées. Une demande attend ton arbitrage.');render();};
+$('#actor').onchange=render;$('#filter').onchange=render;
+$('#reset').onclick=()=>{if(state.log.length&&!window.confirm('Effacer le journal de cette simulation ?'))return;state=fresh();$('#actor').value='supervisor';$('#filter').value='';feedback('Simulation réinitialisée.');render();};
+$('#export').onclick=()=>{const url=URL.createObjectURL(new Blob(['\uFEFF',report(state)],{type:'text/csv;charset=utf-8'}));const a=make('a');a.href=url;a.download='journal-agent-ia.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);feedback('Export CSV généré.');};
+render();
+</script></body></html>
